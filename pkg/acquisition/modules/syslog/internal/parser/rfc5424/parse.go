@@ -247,9 +247,8 @@ func (r *RFC5424) parseMsgID() error {
 }
 
 func (r *RFC5424) parseStructuredData() error {
-	done := false
 	if r.buf[r.position] == NIL_VALUE {
-		r.position += 2
+		r.position++
 		return nil
 	}
 	if r.buf[r.position] != '[' {
@@ -257,23 +256,17 @@ func (r *RFC5424) parseStructuredData() error {
 	}
 	prev := byte(0)
 	for r.position < r.len {
-		done = false
 		c := r.buf[r.position]
 		if c == ']' && prev != '\\' {
-			done = true
 			r.position++
-			if r.position < r.len && r.buf[r.position] == ' ' {
-				break
+			if r.position == r.len || r.buf[r.position] == ' ' {
+				return nil
 			}
 		}
 		prev = c
 		r.position++
 	}
-	r.position++
-	if !done {
-		return errors.New("structured data must end with ']'")
-	}
-	return nil
+	return errors.New("structured data must end with ']'")
 }
 
 func (r *RFC5424) parseMessage() error {
@@ -367,10 +360,11 @@ func (r *RFC5424) Parse(message []byte) error {
 		return err
 	}
 
-	if r.position >= r.len {
-		return errors.New("EOL after SD")
+	if r.position == r.len {
+		return nil
 	}
 
+	r.position++
 	err = r.parseMessage()
 	if err != nil {
 		return err

@@ -138,6 +138,32 @@ func TestParse(t *testing.T) {
 			[]RFC5424Option{},
 		},
 		{
+			"structured data without MSG",
+			`<165>1 2003-10-11T22:14:15.003Z mymachine.example.com evntslog - ID47 [exampleSDID@32473 iut="3" eventSource="Application" eventID="1011"]`,
+			expected{
+				Timestamp: time.Date(2003, 10, 11, 22, 14, 15, 3000000, time.UTC),
+				Hostname:  "mymachine.example.com",
+				Tag:       "evntslog",
+				PRI:       165,
+				MsgID:     "ID47",
+			},
+			"",
+			[]RFC5424Option{},
+		},
+		{
+			"NILVALUE structured data without MSG",
+			`<13>1 2022-05-24T10:57:39Z foo bar - ID47 -`,
+			expected{
+				Timestamp: time.Date(2022, 5, 24, 10, 57, 39, 0, time.UTC),
+				Hostname:  "foo",
+				Tag:       "bar",
+				PRI:       13,
+				MsgID:     "ID47",
+			},
+			"",
+			[]RFC5424Option{},
+		},
+		{
 			"invalid SD",
 			`<13>1 2021-05-18T11:58:40.828081+02:00 mantis foobar 49340 123123 [timeQuality asd`,
 			expected{},
